@@ -5,8 +5,7 @@ define([
     'jsiso/img/load',
     'jsiso/tile/Field',
     'util/clamp',
-    'util/pathResolve',
-    'chiptune2/chiptune2'
+    'util/pathResolve'
 ], function (
     CanvasControl,
     InputControl,
@@ -145,7 +144,18 @@ define([
                             tileHeight: level.tileheight,
                             width: layer.width,
                             height: layer.height,
-                            type: layer.type
+                            type: layer.type,
+                            //lightmap: [],
+                            //shadowDistance: {
+                            //    color: '0, 0, 33',
+                            //    distance: 1,
+                            //    darkness: 0.95
+                            //},
+                            //shadow: {
+                            //    offset: 0, // Offset is the same height as the stack tile
+                            //    verticalColor: '(5, 5, 30, 0.4)',
+                            //    horizontalColor: '(6, 5, 50, 0.5)'
+                            //}
                         });
 
                         l.flip("horizontal");
@@ -169,6 +179,7 @@ define([
                     function render() {
                         context.clearRect(0, 0, 900, 600);
 
+                        var playerLayer = layers[player.level];
                         layers.forEach(function (layer, i) {
                             if (i === player.level + 1) {
                                 var pc = layers[0].getTilePos(player.x, player.y);
@@ -182,7 +193,7 @@ define([
                             }
                             for (var x = 0; x < level.width; ++x) {
                                 for (var y = 0; y < level.height; ++y) {
-                                    if (i > player.level && layer.getTile(player.x, player.y) >= 0) {
+                                    if ((i > player.level) && playerLayer.getTile(x, y) >= 0) {// && layer.getTile(player.x, player.y) >= 0) {
                                         if (x === player.x && y === player.y) {
                                             context.globalAlpha = 0.3;
                                         } else if (Math.abs(x - player.x) + Math.abs(y - player.y) === 1) {
@@ -191,6 +202,8 @@ define([
                                             context.globalAlpha = 0.7;
                                         }
                                     }
+                                    //if ((x === player.x) && (y === player.y))
+                                    //    layer.setLight(x, y);
                                     layer.draw(x, y);
                                     context.globalAlpha = 1;
                                 }
@@ -198,16 +211,17 @@ define([
 
                             if (i <= player.level) {
                                 pc = layers[0].getTilePos(player.x, player.y);
+                                context.drawImage(player.imgs[0], pc.x, pc.y);
                                 context.drawImage(player.imgs[1], pc.x, pc.y - 16);
                                 context.drawImage(player.imgs[2], pc.x - 16, pc.y - 8);
                                 context.drawImage(player.imgs[3], pc.x + 16, pc.y - 8);
                             }
                         });
 
-                        pc = layers[0].getTilePos(player.x, player.y);
-                        context.drawImage(player.imgs[1], pc.x, pc.y - 16);
-                        context.drawImage(player.imgs[2], pc.x - 16, pc.y - 8);
-                        context.drawImage(player.imgs[3], pc.x + 16, pc.y - 8);
+                        //pc = layers[0].getTilePos(player.x, player.y);
+                        //context.drawImage(player.imgs[1], pc.x, pc.y - 16);
+                        //context.drawImage(player.imgs[2], pc.x - 16, pc.y - 8);
+                        //context.drawImage(player.imgs[3], pc.x + 16, pc.y - 8);
 
                         !hasFinished && requestAnimationFrame(render);
                     }
@@ -216,7 +230,7 @@ define([
 
                     input.keyboard(function (key, pressed, e) {
                         if (hasFinished)
-                        return;
+                            return;
                         if (pressed) {
                             var nextX = player.x, nextY = player.y;
 
@@ -246,7 +260,7 @@ define([
                                     curLevel = player.level;
                                     var xraySuccess = false;
                                     while (layers[curLevel + variation]) {
-                                        if (level.layers[curLevel].visible && layers[curLevel + variation].getTile(nextX, nextY) >= 0) {
+                                        if (level.layers[curLevel + variation].visible && layers[curLevel + variation].getTile(nextX, nextY) >= 0) {
                                             if (tileIsNotWall(curLevel + variation, level, nextX, nextY)) {
                                                 if (tileIsNotNoXRay(curLevel + variation, level, nextX, nextY)) {
                                                     player.level = curLevel + variation;
@@ -275,7 +289,7 @@ define([
                                 lastNonWallLevel = curLevel;
                                 lastTileWasNotWall = false;
                                 while (layers[curLevel + 1]) {
-                                    if (layers[curLevel + 1].getTile(nextX, nextY) >= 0) {
+                                    if (level.layers[curLevel + 1].visible && layers[curLevel + 1].getTile(nextX, nextY) >= 0) {
                                         lastTileWasNotWall = tileIsNotWall(curLevel + 1, level, nextX, nextY) && sameType(player.level, player.x, player.y, curLevel + 1, nextX, nextY, layers);
                                         if (lastTileWasNotWall) {
                                             lastNonWallLevel = curLevel + 1;
@@ -289,10 +303,13 @@ define([
                                 }
                             }
                             if (shouldMove) {
+                                if ((player.x != nextX) || (player.y != nextY) || (player.level != nextLevel)) {
+                                    playStep();
+                                }
+
                                 player.x = nextX;
                                 player.y = nextY;
                                 player.level = nextLevel;
-                                playStep();
                             } else {
                                 playWall();
                             }
@@ -311,12 +328,23 @@ define([
                             }
 
                             if (
-                                layers[player.level].getTile(player.x, player.y) === getTilesByType(level, 'button')[0]
+                                layers[player.level].getTile(player.x, player.y) === getTilesByType(level, 'button1')[0]
+                            ) {
+                                switch (levelFile) {
+                                    case 'res/maps/level2.json':
+                                        level.layers[3].visible = true;
+                                        console.log('push da button1');
+                                        playButton();
+                                        break;
+                                }
+                            }
+                            if (
+                                layers[player.level].getTile(player.x, player.y) === getTilesByType(level, 'button2')[0]
                             ) {
                                 switch (levelFile) {
                                     case 'res/maps/level2.json':
                                         level.layers[4].visible = true;
-                                        console.log('push da button');
+                                        console.log('push da button2');
                                         playButton();
                                         break;
                                 }
@@ -433,10 +461,12 @@ define([
                                     }
                                 }
                                 if (shouldMove) {
+                                    if ((player.x != nextX) || (player.y != nextY) || (player.level != nextLevel)) {
+                                        playStep();
+                                    }
                                     player.x = nextX;
                                     player.y = nextY;
                                     player.level = nextLevel;
-                                    playStep();
                                 } else {
                                     playWall();
                                 }
