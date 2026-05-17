@@ -2,28 +2,51 @@
 <html>
 <head>
     <title>Adventures of Vasily the Pyramid</title>
-    <script src='chiptune2/libopenmpt.js'></script>
-    <script src='howler/howler.min.js'></script>
+    <link rel="stylesheet" href="main.css">
+    <link rel="manifest" href="manifest.json">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Vasily">
+    
+    <script src="require.js"></script>
+    <script type="module" src="main.js"></script>
 <head>
 <body>
-    <h1>Adventures of Vasily the Pyramid</h1>
-    <button id="startgame">PLAY</button>
-    <div id="game_container" style="visibility: hidden">
-      <h3 id="lvlcounter"></h3>
-      <script data-main="main" src="require.js"></script>
-      <div style="float: right">
-          Toggle music: <input type="checkbox" id="music_toggle" checked onclick='togglePlayer();' tabIndex="-1">
-          Toggle sound: <input type="checkbox" id="sound_toggle" checked onclick='toggleSound();' tabIndex="-1">
-          <div id='help' style="margin-top: 20px">
-              In Soviet Russia, architecture builds YOU<i>!!</i><br/>
-              Your aim is to deliver Vasily the Pyramid to his house.<br/>
-              Vasily posseses the magic ability to teleport between platforms.<br/>
-              Some platforms are unable to teleport (one ore both directions).<br/>
-              A button can save the day.<br/>
-              Use arrows to move, Z and X to teleport.<br/>
-              The game supports XBox-compatible joystick.
-          </div>
+  <div id="splash">
+      <h1 class="unselectable">Adventures of Vasily the Pyramid</h1>
+      <button id="startgame" class="unselectable">PLAY</button>
+  </div>
+  <div id="game_container">
+    <h3 id="lvlcounter" class="unselectable"></h3>
+    <button id="menu_toggle" onclick="toggleMenu()">?</button>
+    <div id="menu" class="invisible">
+        <input type="checkbox" id="music_toggle" checked onclick='togglePlayer();' tabIndex="-1">MUSIC
+        <input type="checkbox" id="sound_toggle" checked onclick='toggleSound();' tabIndex="-1">SOUND
+        <div id='help' style="margin-top: 20px">
+            In Soviet Russia, architecture builds YOU<i>!!</i><br/>
+            Your aim is to deliver Vasily the Pyramid to his house.<br/>
+            Vasily posseses the magic ability to teleport between platforms.<br/>
+            Some platforms are unable to teleport (one ore both directions).<br/>
+            A button can save the day.<br/>
+            Use arrows to move, Z and X to teleport.<br/>
+            The game supports XBox-compatible joystick.
+        </div>
+    </div>
+    <canvas id='canvas'></canvas>
+    <div id="ui-layer">
+      <div class="d-pad">
+        <div class="d-btn up" data-key="ArrowUp"></div>
+        <div class="d-btn left" data-key="ArrowLeft"></div>
+        <div class="d-btn right" data-key="ArrowRight"></div>
+        <div class="d-btn down" data-key="ArrowDown"></div>
       </div>
-     </div>
+
+      <div class="action-buttons">
+        <div class="a-btn" data-key="KeyZ">A</div>
+        <div class="b-btn" data-key="KeyX">B</div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
